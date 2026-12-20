@@ -750,7 +750,8 @@ struct ObsAccum {
         // Stripe order proxy: average staggered |Sz(dx)| at long distance (dx >= 1) and CDW amplitude A_cdw
         Mstr2 = 0.0;
         int mcnt = 0;
-        for (int dx = 1; dx <= max_dx; ++dx) {
+        int max_m_dx = (lat.bc == BC_CYL && lat.Lx >= 6) ? (lat.Lx - 3) : max_dx;
+        for (int dx = 1; dx <= max_m_dx; ++dx) {
             Mstr2 += std::abs(Sz[dx]);
             mcnt++;
         }
@@ -1294,9 +1295,9 @@ int main(int argc, char** argv) {
             #pragma omp parallel for reduction(+:num,den,wabs)
             for (int iw = 0; iw < (int)rwalk.size(); ++iw) {
                 if (rwalk[iw].weight <= 0.0) continue;
-                Mat Gu, Gd, Minv, A_an, B_an; double ld, sg;
-                bool ok = !ts.is_pbcs ? (compute_slater_G(ts.phi_up, rwalk[iw].phi_u, Gu, ld, sg) &&
-                                         compute_slater_G(ts.phi_dn, rwalk[iw].phi_d, Gd, ld, sg))
+                Mat Gu, Gd, Minv, A_an, B_an; double ld = 0.0, sg = 1.0, ldu = 0.0, ldd = 0.0, sgu = 1.0, sgd = 1.0;
+                bool ok = !ts.is_pbcs ? (compute_slater_G(ts.phi_up, rwalk[iw].phi_u, Gu, ldu, sgu) &&
+                                         compute_slater_G(ts.phi_dn, rwalk[iw].phi_d, Gd, ldd, sgd) && ((sg = sgu * sgd), true))
                                       : compute_pbcs_G(ts.F_pair, rwalk[iw].phi_u, rwalk[iw].phi_d, Gu, Gd, Minv, ld, sg, &A_an, &B_an);
                 if (!ok) continue;
                 double ek = 0.0, ep = 0.0;
