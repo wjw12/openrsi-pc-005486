@@ -24,3 +24,7 @@ g++ -O3 -std=c++20 -fopenmp code/cpafqmc_grade_a.cpp -llapack -lblas -o cpafqmc_
 
 ## Credit
 Jiewen Wang (`wjw12`, Independent researcher)
+
+## License
+
+The author’s original code, text, data and agent trajectories in this revision are licensed under [MIT + No Capture v1.1 (MITNC-1.1)](LICENSE). Third-party materials retain their own terms. Earlier grants and Physics Commons submission terms remain unchanged.
